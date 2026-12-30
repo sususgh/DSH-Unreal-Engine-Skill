@@ -1,6 +1,6 @@
 ---
 name: dsh-unreal-engine-skill
-description: 专业 Unreal Engine 开发与自动化技能。用于检查 UE 安装和项目、制定执行计划、生成 Editor Python 自动化、创建和验证场景/关卡/Actor/材质/蓝图/C++ 工作流，以及构建、测试、性能分析和打包交付。
+description: 专业 Unreal Engine 开发与自动化技能。用于检查 UE 安装和项目、制定执行计划、生成 Editor Python 自动化桥接、读取编辑器/关卡/资产信息，以及后续创建和验证场景、蓝图、C++、构建、测试、性能分析和打包交付。
 ---
 
 # DSH Unreal Engine Skill
@@ -19,30 +19,40 @@ description: 专业 Unreal Engine 开发与自动化技能。用于检查 UE 安
 
 ## 工作流程
 
-### A. 环境诊断
+### A. 环境诊断与项目检查
 
-运行 `dsh-unreal doctor`，识别 Python、操作系统、Unreal 环境变量和常见安装位置。不得仅凭注册表或目录存在就宣称 UE 可正常启动。
+- 运行 `dsh-unreal doctor` 检查本机环境。
+- 运行 `dsh-unreal inspect <project.uproject>` 检查项目描述文件和目录。
+- 先识别 UE 版本、插件、目标平台和项目边界。
 
-### B. 项目检查
-
-运行 `dsh-unreal inspect <project.uproject>`。检查：
-- 文件是否存在、JSON 是否有效；
-- `EngineAssociation`、`Modules`、`Plugins` 等字段；
-- 项目根目录和关键目录；
-- 可用的引擎关联信息（若能可靠解析）。
-
-### C. 计划
+### B. 计划
 
 使用 `dsh-unreal plan --task "..."` 输出分阶段计划。计划应包含前置条件、可能修改的范围、风险和验收标准。模糊或高风险需求先向用户澄清。
 
-### D. 自动化实现
+### C. 初始化编辑器桥接
 
-后续里程碑将提供 UE Editor Python 桥接。生成脚本时：
-- 明确目标项目和目标内容路径；
-- 使用幂等检查，避免重复创建资源；
-- 记录日志和失败原因；
-- 对删除、覆盖、批量导入等操作设置显式确认；
+运行 `dsh-unreal bridge-init <project.uproject>`，在目标项目的 `Saved/DSHAutomation` 下生成：
+- `dsh_unreal_editor_bridge.py`：由 Unreal Editor Python 环境执行的脚本；
+- `request.example.json`：协议请求样例。
+
+复制样例为 `request.json`，在 Unreal Editor 中启用 Python Editor Script Plugin 并执行桥接脚本。脚本将结果写入 `response.json`。
+
+协议 v1 只允许以下只读操作：
+- `ping`
+- `get_editor_info`
+- `list_level_actors`
+- `list_assets`
+
+不得把脚手架生成描述为编辑器已连接。只有读取到带匹配 request_id 的成功响应，才可报告桥接调用成功。
+
+### D. 后续自动化实现
+
+- 明确目标项目和目标内容路径。
+- 使用幂等检查，避免重复创建资源。
+- 记录日志和失败原因。
+- 对删除、覆盖、批量导入等操作设置显式确认。
 - 优先使用 Unreal 官方公开 API，并按检测到的 UE 版本适配。
+- 写操作必须通过独立、显式授权的协议版本，不得偷偷加入只读协议。
 
 ### E. 构建与验证
 
@@ -57,6 +67,7 @@ description: 专业 Unreal Engine 开发与自动化技能。用于检查 UE 安
 - `dsh-unreal doctor [--json]`：环境诊断。
 - `dsh-unreal inspect <project.uproject> [--json]`：只读项目检查。
 - `dsh-unreal plan --task <description>`：生成只读任务计划。
+- `dsh-unreal bridge-init <project.uproject> [--json]`：生成项目内编辑器桥接脚手架；不会启动 Unreal Editor。
 
 ## 禁止事项
 
