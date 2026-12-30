@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "dsh-unreal-engine-skill"
+version = "0.1.0"
+description = "大肥鱼 Unreal Engine 专业自动化开发技能包"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "License to be finalized before public release" }
+authors = [{ name = "DSH / sususgh" }]
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=7.4"]
+
+[project.scripts]
+dsh-unreal = "dsh_unreal.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
